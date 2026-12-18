@@ -54,10 +54,56 @@ describe ('Consulta de inadimplência', () => {
   expect(() => {});
 });
 
-describe ('Análise da renda', () => {
-  expect(() => {});
+describe('Análise da renda', () => {
+  const nome = faker.person.fullName();
+  const cpf = faker.number.int({ min: 1 });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    consultaCliente.consultarInadimplencia.mockReturnValue(false);
+  });
+
+  test('Verificar a reprovação de um cliente adimplente com renda inferior a R$ 1.500.', () => {
+    const resultado = solicitaCartao.solicitarCartao(nome, 30, cpf, 1499.99);
+
+    expect(resultado.modalidade).toBe('Não aprovado');
+    expect(resultado.limite).toBe(0);
+    expect(resultado.motivo).toBe('Renda insuficiente');
+  });
+
+  test('Verificar a aprovação da modalidade Padrão com renda exatamente igual a R$ 1.500.', () => {
+    const resultado = solicitaCartao.solicitarCartao(nome, 30, cpf, 1500);
+
+    expect(resultado.modalidade).toBe('Padrão');
+    expect(resultado.limite).toBe(1500);
+    expect(resultado.motivo).toBe('Solicitação aprovada');
+  });
+
+  test('Verificar a aprovação da modalidade Padrão com renda de R$ 4.999,99.', () => {
+    const resultado = solicitaCartao.solicitarCartao(nome, 30, cpf, 4999.99);
+
+    expect(resultado.modalidade).toBe('Padrão');
+    expect(resultado.limite).toBe(1500);
+    expect(resultado.motivo).toBe('Solicitação aprovada');
+  });
+
+  test('Verificar a aprovação da modalidade Premium com renda exatamente igual a R$ 5.000.', () => {
+    const resultado = solicitaCartao.solicitarCartao(nome, 30, cpf, 5000);
+
+    expect(resultado.modalidade).toBe('Premium');
+    expect(resultado.limite).toBe(10000);
+    expect(resultado.motivo).toBe('Solicitação aprovada');
+  });
+
+  test('Verificar a aprovação da modalidade Premium com renda superior a R$ 5.000.', () => {
+    const resultado = solicitaCartao.solicitarCartao(nome, 30, cpf, 8000);
+
+    expect(resultado.modalidade).toBe('Premium');
+    expect(resultado.limite).toBe(10000);
+    expect(resultado.motivo).toBe('Solicitação aprovada');
+  });
 });
 
-describe ('Retorno da função', () => {
+describe('Retorno da função', () => {
   expect(() => {});
 });
