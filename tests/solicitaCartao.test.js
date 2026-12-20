@@ -50,8 +50,37 @@ describe('Validação da idade', () => {
   });
 });
 
-describe ('Consulta de inadimplência', () => {
-  expect(() => {});
+describe('Consulta de inadimplência', () => {
+  const nome = faker.person.fullName();
+  const cpf = faker.number.int({ min: 1 });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    consultaCliente.consultarInadimplencia.mockReturnValue(true);
+  });
+
+  test('Simular um cliente inadimplente e verificar se a solicitação é negada.', () => {
+    const resultado = solicitaCartao.solicitarCartao(nome, 30, cpf, 3000);
+
+    expect(resultado.modalidade).toBe('Não aprovado');
+    expect(resultado.limite).toBe(0);
+    expect(resultado.motivo).toBe('Cliente possui inadimplência');
+  });
+
+  test('Verificar se o CPF informado é encaminhado corretamente para a função de consulta.', () => {
+    solicitaCartao.solicitarCartao(nome, 30, cpf, 3000);
+
+    expect(consultaCliente.consultarInadimplencia).toHaveBeenCalledTimes(1);
+    expect(consultaCliente.consultarInadimplencia).toHaveBeenCalledWith(cpf);
+  });
+
+  test('Verificar se a inadimplência impede a aprovação mesmo quando a renda permite obter um cartão Premium.', () => {
+    const resultado = solicitaCartao.solicitarCartao(nome, 30, cpf, 10000);
+
+    expect(resultado.modalidade).toBe('Não aprovado');
+    expect(resultado.limite).toBe(0);
+    expect(resultado.motivo).toBe('Cliente possui inadimplência');
+  });
 });
 
 describe('Análise da renda', () => {
