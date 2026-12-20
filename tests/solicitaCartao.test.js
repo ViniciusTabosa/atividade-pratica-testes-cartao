@@ -8,7 +8,7 @@ const grupo = "GRUPO 08";
 // Informe os nomes completos dos integrantes:
 const integrantes = [
   "Pablo Henrique Lima de Araujo",
-  "Sarah Oliveira Lucas",
+  "Sarah Oliveira Lucas Diógenes",
   "Saulo Victo Soares",
   "Vinicius Tabosa dos Santos"
 ];
