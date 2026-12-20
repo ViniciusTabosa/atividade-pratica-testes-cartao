@@ -58,6 +58,34 @@ describe ('Análise da renda', () => {
   expect(() => {});
 });
 
-describe ('Retorno da função', () => {
-  expect(() => {});
+describe('Retorno da função', () => {
+  const nome = faker.person.fullName();
+  const cpf = faker.number.int({ min: 1 });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    consultaCliente.consultarInadimplencia.mockReturnValue(false);
+  });
+
+  test('Verificar se o objeto retornado contém os campos obrigatórios.', () => {
+    const resultado = solicitaCartao.solicitarCartao(nome, 30, cpf, 3000);
+
+    expect(resultado).toHaveProperty('nome');
+    expect(resultado).toHaveProperty('modalidade');
+    expect(resultado).toHaveProperty('limite');
+    expect(resultado).toHaveProperty('motivo');
+  });
+
+  test('Verificar se os espaços em branco no início e no final do nome são removidos.', () => {
+    const nomeComEspacos = `  ${nome}  `;
+
+    const resultado = solicitaCartao.solicitarCartao(
+      nomeComEspacos,
+      30,
+      cpf,
+      3000
+    );
+
+    expect(resultado.nome).toBe(nome);
+  });
 });
